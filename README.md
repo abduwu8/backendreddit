@@ -1,101 +1,45 @@
-# Reddit Thread Intelligence
+# Reddit Thread Intelligence — Backend
 
-AI-powered Reddit thread analysis Chrome extension with RAG chat.
+FastAPI + Go vector DB backend for the Reddit Thread Intelligence Chrome extension.
 
-## Quick start (Docker — recommended)
-
-Runs PostgreSQL, Go vector DB, and FastAPI together.
-
-### 1. Configure environment
+## Quick start (Docker)
 
 ```powershell
-# From project root
 copy .env.example .env
-```
-
-Edit `.env` and set your Groq API key:
-
-```
-LLM_API_KEY=your_groq_api_key_here
-```
-
-### 2. Start all services
-
-```powershell
+# Edit .env and set LLM_API_KEY
 docker compose up --build
 ```
-
-Wait until you see the backend log: `Starting FastAPI on :8000`
-
-Services:
 
 | Service | URL |
 |---------|-----|
 | FastAPI API | http://localhost:8000 |
 | API docs | http://localhost:8000/docs |
 | Vector DB | http://localhost:8081 |
-| PostgreSQL | localhost:5432 |
 
-### 3. Load the Chrome extension
+Health check: `GET /health/ready` (verifies vector DB connectivity).
 
-```powershell
-cd extension
-npm install
-npm run build
-```
+## Deploy to Render
 
-In Chrome → `chrome://extensions` → **Load unpacked** → select `extension/dist`
+This repo includes a `render.yaml` Blueprint. See [backend/README.md](backend/README.md) for full deploy steps.
 
-### 4. Use on Reddit
-
-Open any thread (`/r/.../comments/...`), click **Reddit Intelligence**, then **Analyze Thread**. After analysis completes, use **Ask this thread…**.
-
----
-
-## Troubleshooting
-
-### "Request failed (500)"
-
-Usually means the vector DB or LLM service is unavailable. Ensure both are running:
-
-```powershell
-docker compose up --build
-```
-
-### "Cannot reach the backend"
-
-The FastAPI server is not running. Start it:
-
-```powershell
-docker compose up --build
-```
-
-Or verify health:
-
-```powershell
-Invoke-WebRequest http://localhost:8000/health
-```
-
-Should return `{"status":"ok"}`.
-
-After changing extension code, rebuild and reload the extension in Chrome.
-
-### First analyze is slow
-
-The embedding model downloads on first use (~80MB). Subsequent requests are faster.
-
----
+1. Push to GitHub
+2. Render Dashboard → **New** → **Blueprint** → connect this repo
+3. Set `LLM_API_KEY` when prompted
 
 ## Project structure
 
 ```
-redditor/
-├── docker-compose.yml    # Run everything
-├── extension/            # Chrome extension (React)
-├── backend/              # FastAPI + RAG pipeline
-└── vector-db/            # Go vector database
+backendreddit/
+├── render.yaml       # Render Blueprint (API + private vector DB)
+├── docker-compose.yml
+├── backend/          # FastAPI + RAG pipeline
+└── vector-db/        # Go vector database
 ```
 
 ## Local development (without Docker)
 
-See `backend/README.md` and `vector-db/README.md`.
+```powershell
+.\scripts\start-local.ps1
+```
+
+Or see `backend/README.md` and `vector-db/README.md`.

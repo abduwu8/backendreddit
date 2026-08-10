@@ -1,3 +1,6 @@
+# --- Extension (not part of this backend repo) ---
+extension/
+
 # --- OS ---
 .DS_Store
 Thumbs.db
@@ -42,6 +45,8 @@ backend/*.egg-info/
 backend/.eggs/
 backend/dist/
 backend/build/
+backend/reddit_intelligence.db
+backend/*.db
 
 # --- Vector DB (Go) ---
 vector-db/vector-db
