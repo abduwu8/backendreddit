@@ -1,0 +1,62 @@
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- IDE / editors ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- Environment & secrets ---
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Extension (Node / Vite / React) ---
+extension/node_modules/
+extension/dist/
+extension/.vite/
+extension/*.local
+
+# --- Backend (Python / FastAPI) ---
+backend/.venv/
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.py[cod]
+backend/*$py.class
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.coverage
+backend/htmlcov/
+backend/*.egg-info/
+backend/.eggs/
+backend/dist/
+backend/build/
+
+# --- Vector DB (Go) ---
+vector-db/vector-db
+vector-db/vector-db.exe
+vector-db/*.exe
+vector-db/*.test
+vector-db/*.out
+vector-db/coverage.txt
+
+# Go vendor (if used later)
+vector-db/vendor/
+
+# --- Docker (local overrides) ---
+docker-compose.override.yml
+
+# --- Misc build artifacts ---
+*.tsbuildinfo
+.cache/
