@@ -10,7 +10,7 @@ Usage:
 
 Requires:
     - Go vector DB running at VECTOR_DB_URL (default http://localhost:8081)
-    - Optional: real embedding model (sentence-transformers)
+    - Optional: real embedding model (FastEmbed)
     - Does NOT call Groq unless LLM_API_KEY is set and --real-llm is passed
 """
 

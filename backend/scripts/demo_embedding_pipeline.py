@@ -2,11 +2,11 @@
 """
 Demonstrate the full embedding pipeline:
 
-Reddit comment -> clean text -> sentence-transformers embedding -> Go vector DB
+Reddit comment -> clean text -> FastEmbed embedding -> Go vector DB
 
 Requires:
   - Go vector DB running at VECTOR_DB_URL (default http://localhost:8081)
-  - sentence-transformers model downloaded (first run may download weights)
+  - FastEmbed model downloaded (first run may download weights)
 
 Usage:
   python scripts/demo_embedding_pipeline.py

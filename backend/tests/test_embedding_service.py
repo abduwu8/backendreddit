@@ -3,28 +3,41 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
-from app.services.embedding_service import EmbeddingService
+from app.services.embedding_service import EmbeddingService, resolve_fastembed_model_name
 
 
 @pytest.fixture
-def mock_sentence_transformer() -> MagicMock:
+def mock_text_embedding() -> MagicMock:
     model = MagicMock()
-    model.get_sentence_embedding_dimension.return_value = 8
+    model.embedding_size = 8
 
-    def encode(texts: list[str] | str, **_kwargs: object) -> np.ndarray:
+    def embed(texts: list[str] | str, **_kwargs: object):
         items = [texts] if isinstance(texts, str) else list(texts)
-        return np.array(
-            [[float(len(text)), float(index), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] for index, text in enumerate(items)],
-            dtype=np.float32,
-        )
+        for index, text in enumerate(items):
+            yield np.array(
+                [float(len(text)), float(index), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                dtype=np.float32,
+            )
 
-    model.encode.side_effect = encode
+    model.embed.side_effect = embed
     return model
 
 
 @pytest.fixture
-def embedding_service(mock_sentence_transformer: MagicMock) -> EmbeddingService:
-    return EmbeddingService(model=mock_sentence_transformer)
+def embedding_service(mock_text_embedding: MagicMock) -> EmbeddingService:
+    return EmbeddingService(model=mock_text_embedding)
+
+
+def test_resolve_fastembed_model_name_short_name() -> None:
+    assert resolve_fastembed_model_name("all-MiniLM-L6-v2") == (
+        "sentence-transformers/all-MiniLM-L6-v2"
+    )
+
+
+def test_resolve_fastembed_model_name_full_name() -> None:
+    assert resolve_fastembed_model_name("sentence-transformers/all-MiniLM-L6-v2") == (
+        "sentence-transformers/all-MiniLM-L6-v2"
+    )
 
 
 def test_generate_embedding_returns_model_dimension(
@@ -46,16 +59,16 @@ def test_generate_embeddings_batch(embedding_service: EmbeddingService) -> None:
 
 def test_generate_embedding_empty_text_returns_zero_vector(
     embedding_service: EmbeddingService,
-    mock_sentence_transformer: MagicMock,
+    mock_text_embedding: MagicMock,
 ) -> None:
     vector = embedding_service.generate_embedding("   ")
 
     assert vector == [0.0] * 8
-    mock_sentence_transformer.encode.assert_not_called()
+    mock_text_embedding.embed.assert_not_called()
 
 
 def test_dimension_from_config_override(
-    mock_sentence_transformer: MagicMock,
+    mock_text_embedding: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("EMBEDDING_DIMENSION", "16")
@@ -63,7 +76,7 @@ def test_dimension_from_config_override(
 
     get_settings.cache_clear()
 
-    service = EmbeddingService(model=mock_sentence_transformer)
+    service = EmbeddingService(model=mock_text_embedding)
     assert service.dimension == 16
 
     get_settings.cache_clear()
@@ -71,10 +84,10 @@ def test_dimension_from_config_override(
 
 def test_dimension_inferred_from_model(
     embedding_service: EmbeddingService,
-    mock_sentence_transformer: MagicMock,
+    mock_text_embedding: MagicMock,
 ) -> None:
     assert embedding_service.dimension == 8
-    mock_sentence_transformer.get_sentence_embedding_dimension.assert_called_once()
+    assert mock_text_embedding.embedding_size == 8
 
 
 def test_generate_embeddings_empty_list(embedding_service: EmbeddingService) -> None:

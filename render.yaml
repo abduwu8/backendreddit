@@ -1,7 +1,7 @@
 # Render Blueprint — both services as public Web Services (free-tier friendly).
 #
 # Deploy: Render Dashboard → New Blueprint → connect repo → set LLM_API_KEY.
-# Note: redditor-api may need a paid plan (512 MB free tier often OOMs on embeddings).
+# Note: redditor-api uses FastEmbed ONNX (fits Render free 512 MB tier).
 
 services:
   - type: web
@@ -48,3 +48,7 @@ services:
         value: all-MiniLM-L6-v2
       - key: EMBEDDING_DIMENSION
         value: "384"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"

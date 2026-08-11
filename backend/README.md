@@ -9,7 +9,7 @@ FastAPI backend for Reddit thread analysis, vector indexing, and RAG chat.
 - Python 3.12+
 - FastAPI + Uvicorn
 - Pydantic v2 + pydantic-settings
-- sentence-transformers (local embeddings)
+- FastEmbed (local ONNX embeddings, same all-MiniLM-L6-v2 model)
 - httpx (Go vector DB + Groq API)
 - pytest
 
@@ -48,7 +48,7 @@ copy .env.example .env   # Windows
 | `LLM_API_KEY` | Groq API key (server-side only; never in the Chrome extension) |
 | `LLM_MODEL` | Groq model name (default `llama-3.3-70b-versatile`) |
 | `LLM_TIMEOUT_SECONDS` | HTTP timeout for Groq requests (default `30`) |
-| `EMBEDDING_MODEL` | sentence-transformers model name (default `all-MiniLM-L6-v2`) |
+| `EMBEDDING_MODEL` | FastEmbed model name (default `all-MiniLM-L6-v2`, maps to `sentence-transformers/all-MiniLM-L6-v2`) |
 | `EMBEDDING_DIMENSION` | Optional embedding dimension override |
 | `ENVIRONMENT` | `development` / `staging` / `production` |
 | `LOG_LEVEL` | Logging level |
@@ -94,7 +94,7 @@ Or use **New → Blueprint** with the repo's `render.yaml` (sets both up automat
 
 ### Notes
 
-- Free tier (512 MB) may **OOM** on the API when loading sentence-transformers — upgrade API to Standard ($25/mo) if deploy fails.
+- Free tier (512 MB) should fit the API with FastEmbed ONNX embeddings (no PyTorch).
 - Vector DB is **in-memory** — data resets when that service restarts or sleeps.
 - `VECTOR_DB_URL` can be hostname only; the backend adds `https://` for public hosts.
 
