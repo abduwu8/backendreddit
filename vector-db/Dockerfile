@@ -1,10 +1,10 @@
-# Build stage
+# Build from repository root (Render default context).
 FROM golang:1.24-alpine AS builder
 
 WORKDIR /src
-COPY go.mod ./
+COPY vector-db/go.mod ./
 RUN go mod download
-COPY . .
+COPY vector-db/ .
 RUN CGO_ENABLED=0 go build -o /vector-db ./cmd/server
 
 # Runtime stage

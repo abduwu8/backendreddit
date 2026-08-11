@@ -1,35 +1,28 @@
-# Render Blueprint — Reddit Thread Intelligence backend stack
+# Render Blueprint — both services as public Web Services (free-tier friendly).
 #
-# Deploy: push to GitHub → Render Dashboard → New Blueprint → connect repo
-# Set LLM_API_KEY when prompted (sync: false).
-#
-# After deploy, use the redditor-api *.onrender.com URL as VITE_API_BASE_URL
-# when building the Chrome extension for production.
+# Deploy: Render Dashboard → New Blueprint → connect repo → set LLM_API_KEY.
+# Note: redditor-api may need a paid plan (512 MB free tier often OOMs on embeddings).
 
 services:
-  # Private in-memory vector DB — reachable only on Render's internal network.
-  - type: pserv
+  - type: web
     name: redditor-vector-db
     runtime: docker
     region: oregon
-    plan: starter
+    plan: free
     dockerfilePath: ./vector-db/Dockerfile
-    dockerContext: ./vector-db
+    healthCheckPath: /health
     envVars:
       - key: LOG_LEVEL
         value: INFO
       - key: VECTOR_DIMENSION
         value: "384"
 
-  # Public FastAPI API — Chrome extension calls this service.
   - type: web
     name: redditor-api
     runtime: docker
     region: oregon
-    # sentence-transformers + PyTorch needs more RAM than the 512 MB starter tier.
-    plan: standard
+    plan: free
     dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
     healthCheckPath: /health/ready
     envVars:
       - key: ENVIRONMENT
@@ -40,9 +33,9 @@ services:
         value: chrome-extension://*
       - key: VECTOR_DB_URL
         fromService:
-          type: pserv
+          type: web
           name: redditor-vector-db
-          property: hostport
+          property: host
       - key: VECTOR_DB_TIMEOUT_SECONDS
         value: "15"
       - key: LLM_API_KEY

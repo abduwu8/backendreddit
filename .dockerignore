@@ -1,0 +1,8 @@
+extension/
+.git/
+**/__pycache__/
+**/.pytest_cache/
+backend/.venv/
+backend/venv/
+backend/*.db
+*.md

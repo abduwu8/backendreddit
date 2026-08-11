@@ -54,42 +54,49 @@ copy .env.example .env   # Windows
 | `LOG_LEVEL` | Logging level |
 | `CORS_ORIGINS` | Allowed origins (includes `chrome-extension://*`) |
 
-## Deploy to Render
+## Deploy to Render (Web Services only)
 
-The repo includes a [`render.yaml`](../render.yaml) Blueprint with two services:
+Deploy **two Web Services** (no Private Service needed). The vector DB will have a public `*.onrender.com` URL — fine for a personal/MVP project.
 
-| Service | Type | Purpose |
-|---------|------|---------|
-| `redditor-vector-db` | Private (`pserv`) | Go vector DB on Render's internal network |
-| `redditor-api` | Web | Public FastAPI API for the Chrome extension |
+| Service | Purpose |
+|---------|---------|
+| `redditor-vector-db` | Go vector DB (deploy first) |
+| `redditor-api` | Public FastAPI API for the Chrome extension |
 
-### Steps
+### Manual steps
 
-1. Push this repo to GitHub.
-2. In [Render Dashboard](https://dashboard.render.com) → **New** → **Blueprint** → connect the repo.
-3. When prompted, set **`LLM_API_KEY`** (your Groq API key).
-4. Wait for both services to deploy. The API URL will be `https://redditor-api-<id>.onrender.com`.
-5. Verify:
-   ```powershell
-   Invoke-WebRequest https://redditor-api-<id>.onrender.com/health/ready
-   ```
-   Should return `{"status":"ok","vector_db":"ok"}`.
+1. **Web Service #1 — vector DB**
+   - New → **Web Service** → repo `backendreddit`
+   - Dockerfile: `vector-db/Dockerfile`, context: `vector-db`
+   - Plan: **Free**
+   - Health check: `/health`
+   - Env: `VECTOR_DIMENSION=384`, `LOG_LEVEL=INFO`
+   - Deploy → copy URL, e.g. `https://redditor-vector-db-xxxx.onrender.com`
 
-### Build the extension against production
+2. **Web Service #2 — API**
+   - New → **Web Service** → same repo
+   - Dockerfile: `backend/Dockerfile`, context: `backend`
+   - Plan: **Free** to start (upgrade to Standard if deploy OOMs)
+   - Health check: `/health/ready`
+   - Env vars:
 
-```powershell
-cd extension
-$env:VITE_API_BASE_URL="https://redditor-api-<id>.onrender.com"
-npm run build
-```
+   | Key | Value |
+   |-----|-------|
+   | `VECTOR_DB_URL` | `https://redditor-vector-db-xxxx.onrender.com` |
+   | `LLM_API_KEY` | your Groq key |
+   | `ENVIRONMENT` | `production` |
+   | `CORS_ORIGINS` | `chrome-extension://*` |
+   | `EMBEDDING_DIMENSION` | `384` |
 
-Add the same URL to `extension/manifest.json` under `host_permissions`, then zip `extension/dist` for the Chrome Web Store.
+3. Verify: `GET https://redditor-api-xxxx.onrender.com/health/ready` → `{"status":"ok","vector_db":"ok"}`
+
+Or use **New → Blueprint** with the repo's `render.yaml` (sets both up automatically).
 
 ### Notes
 
-- The API uses **Standard** plan (2 GB RAM) because sentence-transformers loads ~80 MB of model weights.
-- The vector DB is **in-memory** — embeddings are lost when the private service restarts.
-- `VECTOR_DB_URL` from Render is `host:port` without a scheme; the backend adds `http://` automatically.
+- Free tier (512 MB) may **OOM** on the API when loading sentence-transformers — upgrade API to Standard ($25/mo) if deploy fails.
+- Vector DB is **in-memory** — data resets when that service restarts or sleeps.
+- `VECTOR_DB_URL` can be hostname only; the backend adds `https://` for public hosts.
 
 ## Run locally
 

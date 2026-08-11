@@ -52,9 +52,14 @@ class Settings(BaseSettings):
     def normalize_vector_db_url(cls, value: object) -> object:
         if isinstance(value, str):
             trimmed = value.strip()
-            if trimmed and not trimmed.startswith(("http://", "https://")):
+            if not trimmed or trimmed.startswith(("http://", "https://")):
+                return trimmed
+            # host:port (e.g. docker-compose, private network) → http
+            host = trimmed.split(":", 1)[0]
+            if ":" in trimmed and "." not in host:
                 return f"http://{trimmed}"
-            return trimmed
+            # public hostname (e.g. *.onrender.com) → https
+            return f"https://{trimmed}"
         return value
 
     @property
